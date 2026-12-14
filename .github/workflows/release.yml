@@ -1,0 +1,66 @@
+name: Build & release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Version
+        id: ver
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like 'refs/tags/v*') { $v = $env:GITHUB_REF_NAME.Substring(1) } else { $v = '0.0.0-dev' }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "numeric=$($v.Split('-')[0])" >> $env:GITHUB_OUTPUT
+
+      - name: Build
+        run: dotnet build src/Ogate.csproj -c Release -p:Version=${{ steps.ver.outputs.numeric }}
+
+      - name: Portable zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $stage = "dist/Ogate"
+          Copy-Item src/bin/Release/net48 $stage -Recurse
+          Remove-Item "$stage/*.pdb","$stage/Microsoft.Web.WebView2.Wpf.dll" -ErrorAction SilentlyContinue
+          Copy-Item README.md,LICENSE $stage
+          Compress-Archive -Path $stage -DestinationPath "dist/Ogate-${{ steps.ver.outputs.version }}-portable.zip"
+          Remove-Item $stage -Recurse
+
+      - name: Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /Qp "/DAppVersion=${{ steps.ver.outputs.version }}" installer/Ogate.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ogate-${{ steps.ver.outputs.version }}
+          path: dist/*
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $notes = @"
+          **Install:** download ``Ogate-Setup-${{ steps.ver.outputs.version }}.exe`` below and run it (needs administrator).
+          **Portable:** download the ``-portable.zip``, extract the whole folder and run ``Ogate.exe``.
+
+          **نصب:** فایل ``Ogate-Setup-${{ steps.ver.outputs.version }}.exe`` را دانلود و اجرا کنید (اجازهٔ Administrator لازم است).
+          "@
+          gh release create $env:GITHUB_REF_NAME (Get-ChildItem dist/*).FullName --title "Ogate $env:GITHUB_REF_NAME" --notes $notes

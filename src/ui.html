@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Ogate</title>
+<style>
+:root{
+  --bg:#0f1115; --panel:#161a21; --card:#1c212a; --card2:#222834; --line:#2a3140;
+  --text:#e8ebf1; --muted:#8b93a4; --faint:#5d6576;
+  --green:#2ecc71; --blue:#4aa3ff; --orange:#f5a524; --red:#ff5d5d; --violet:#a78bfa;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI","Vazirmatn","Tahoma",sans-serif;font-size:14px;overflow:hidden;user-select:none}
+.ltr{direction:ltr;unicode-bidi:isolate;font-family:"Cascadia Mono","Consolas",monospace;font-size:12.5px}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea{font:inherit;color:var(--text)}
+.app{display:grid;grid-template-rows:auto 1fr;height:100%}
+
+/* header */
+header{display:flex;align-items:center;gap:18px;padding:16px 22px;background:var(--panel);border-bottom:1px solid var(--line)}
+.status{display:flex;align-items:center;gap:14px;min-width:0}
+.bigdot{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:0 0 0 6px color-mix(in srgb,currentColor 18%,transparent)}
+.status h1{margin:0;font-size:20px;font-weight:700}
+.status .sub{color:var(--muted);font-size:13px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpis{display:flex;gap:10px;margin-inline-start:auto}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-width:96px}
+.kpi b{display:block;font-size:17px;direction:ltr;text-align:right}
+.kpi span{color:var(--muted);font-size:12px}
+.iconbtn{background:var(--card);border:1px solid var(--line);border-radius:12px;width:42px;height:42px;font-size:20px;line-height:1}
+.iconbtn:hover{background:var(--card2)}
+.menu{position:absolute;top:70px;left:22px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:260px;
+  box-shadow:0 18px 40px #0008;z-index:20;display:none}
+.menu.open{display:block}
+.menu button{display:flex;justify-content:space-between;width:100%;text-align:right;background:none;border:0;padding:10px 12px;border-radius:8px}
+.menu button:hover{background:var(--card2)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:6px}
+.menu .danger{color:var(--red)}
+
+/* body */
+.body{display:grid;grid-template-columns:minmax(340px,420px) 1fr;min-height:0}
+.side{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.tools{padding:14px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.search{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 12px;outline:none;width:100%}
+.search:focus{border-color:var(--blue)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;color:var(--muted)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.list{overflow:auto;padding:8px;flex:1}
+.row{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.row:hover{background:var(--card)}
+.row.sel{background:var(--card2);border-color:var(--line)}
+.ico{width:32px;height:32px;border-radius:8px;background:var(--card2);display:grid;place-items:center;font-weight:700;color:var(--muted);overflow:hidden}
+.ico img{width:32px;height:32px}
+.name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.desc{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tags{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap}
+.tag{font-size:11px;padding:1px 8px;border-radius:999px;background:var(--card2);color:var(--muted);border:1px solid var(--line)}
+.tag.g{color:var(--green);border-color:#2ecc7155}.tag.b{color:var(--blue);border-color:#4aa3ff55}
+.tag.o{color:var(--orange);border-color:#f5a52455}.tag.r{color:var(--red);border-color:#ff5d5d55}.tag.v{color:var(--violet);border-color:#a78bfa55}
+.rate{text-align:left;direction:ltr;font-size:12px;color:var(--muted);line-height:1.5;white-space:nowrap}
+.rate b{color:var(--text);font-weight:600}
+.empty{color:var(--muted);text-align:center;padding:40px 20px;line-height:1.9}
+
+/* detail */
+.detail{overflow:auto;padding:22px 26px;min-width:0}
+.dhead{display:flex;gap:14px;align-items:center}
+.dhead .ico{width:48px;height:48px;border-radius:12px;font-size:20px}
+.dhead .ico img{width:40px;height:40px}
+.dhead h2{margin:0;font-size:20px}
+.path{color:var(--faint);font-size:12px;margin-top:3px;word-break:break-all}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-size:16px;direction:ltr;text-align:right}
+.stat span{color:var(--muted);font-size:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px}
+.card h3{margin:0 0 4px;font-size:15px}
+.card .hint{color:var(--muted);font-size:12.5px;line-height:1.7}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.mode{background:var(--card2);border:1.5px solid var(--line);border-radius:12px;padding:12px;text-align:right}
+.mode .t{font-weight:700;display:flex;gap:8px;align-items:center}
+.mode .d{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.6}
+.mode:hover{border-color:#3a4356}
+.mode.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--card2))}
+.mode .dot{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.editor{margin-top:14px;display:none}
+.editor.show{display:block}
+textarea{width:100%;min-height:120px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;outline:none;resize:vertical;direction:ltr;text-align:left;
+  font-family:"Cascadia Mono","Consolas",monospace;font-size:13px}
+textarea:focus{border-color:var(--blue)}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.switch{display:flex;align-items:center;gap:10px;cursor:pointer}
+.switch input{display:none}
+.switch .k{width:38px;height:22px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:.15s}
+.switch .k:after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.switch input:checked + .k{background:var(--blue)}
+.switch input:checked + .k:after{right:19px}
+.actions{display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 16px}
+.btn:hover{border-color:#3a4356}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+.btn.primary:disabled{opacity:.4;cursor:default}
+.warn{background:#f5a5241a;border:1px solid #f5a52455;color:#ffd48a;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.7;margin-top:12px}
+.err{background:#ff5d5d1a;border:1px solid #ff5d5d55;color:#ffb3b3}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{color:var(--muted);font-weight:500;text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 8px;border-bottom:1px solid #222935;white-space:nowrap}
+tr:hover td{background:#ffffff05}
+td.host{max-width:170px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.mini{background:none;border:1px solid var(--line);border-radius:7px;padding:2px 8px;font-size:11.5px;color:var(--muted)}
+.mini:hover{color:var(--text);border-color:#3a4356}
+.foot{color:var(--faint);font-size:12px;line-height:1.8;margin-top:6px}
+
+/* modal + toast */
+.modalbg{position:fixed;inset:0;background:#0009;display:none;place-items:center;z-index:40}
+.modalbg.open{display:grid}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(560px,92vw);box-shadow:0 30px 60px #000a}
+.modal h3{margin:0 0 10px}
+.modal .body2{color:var(--muted);line-height:1.8;max-height:50vh;overflow:auto}
+.adapter{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:var(--card2)}
+.adapter small{color:var(--muted)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 18px;
+  box-shadow:0 12px 30px #0008;z-index:50;display:none;max-width:80vw;line-height:1.7}
+.toast.show{display:block}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2a3140;border-radius:10px;border:2px solid var(--bg)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="status">
+      <div class="bigdot" id="dot"></div>
+      <div style="min-width:0"><h1 id="stTitle">در حال بررسی…</h1><div class="sub" id="stSub"></div></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b id="kApps">0</b><span>برنامهٔ متصل</span></div>
+      <div class="kpi"><b id="kDown">0</b><span>دانلود</span></div>
+      <div class="kpi"><b id="kUp">0</b><span>آپلود</span></div>
+    </div>
+    <button class="iconbtn" id="menuBtn" title="منو">⋮</button>
+    <div class="menu" id="menu">
+      <button data-a="adapters">کارت‌های شبکهٔ VPN…</button>
+      <button data-a="autostart"><span>اجرا همراه ویندوز</span><span id="mAuto"></span></button>
+      <button data-a="badge"><span>نوار کوچک گوشهٔ صفحه</span><span id="mBadge"></span></button>
+      <button data-a="wf">فایروال پیشرفتهٔ ویندوز</button>
+      <hr>
+      <button data-a="reset" class="danger">حذف همهٔ قوانین Ogate</button>
+      <button data-a="hide">بستن پنجره (برنامه فعال می‌ماند)</button>
+      <button data-a="exit">خروج کامل</button>
+    </div>
+  </header>
+  <div class="body">
+    <aside class="side">
+      <div class="tools">
+        <input class="search" id="q" placeholder="جستجوی برنامه…">
+        <div class="chips" id="chips">
+          <button class="chip on" data-f="online">متصل به اینترنت</button>
+          <button class="chip" data-f="proxy">از طریق پروکسی</button>
+          <button class="chip" data-f="rules">دارای قانون</button>
+          <button class="chip" data-f="all">همه</button>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+    </aside>
+    <section class="detail" id="detail"></section>
+  </div>
+</div>
+
+<div class="modalbg" id="modalbg"><div class="modal"><h3 id="mTitle"></h3><div class="body2" id="mBody"></div>
+  <div class="actions" id="mActions"></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const send=(cmd,o)=>window.chrome.webview.postMessage(Object.assign({cmd},o||{}));
+let S=null, sel=null, filter='online', icons={}, ed=null, lastSel=null;
+
+const MODES={
+  free:{t:'آزاد',c:'var(--green)',d:'بدون محدودیت؛ رفتار عادی ویندوز.'},
+  vpn:{t:'فقط با VPN',c:'var(--blue)',d:'اگر VPN یا پروکسی قطع شود، این برنامه هم قطع می‌شود و سراغ Wi‑Fi مستقیم نمی‌رود.'},
+  list:{t:'فقط آدرس‌های مجاز',c:'var(--orange)',d:'فقط به IP، شبکه یا دامنه‌هایی که می‌نویسید وصل می‌شود.'},
+  block:{t:'قطع کامل',c:'var(--red)',d:'کیل‌سویچ: هیچ دسترسی شبکه‌ای ندارد.'}
+};
+
+function fmtB(b){ if(!b||b<=0) return '0'; const u=['B','KB','MB','GB','TB']; let i=0; while(b>=1024&&i<4){b/=1024;i++} return (b<10&&i?b.toFixed(1):Math.round(b))+' '+u[i]; }
+function fmtR(b){ return b>=1 ? fmtB(b)+'/s' : '—'; }
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function modeOf(r){ if(!r) return 'free'; if(r.mode==='block') return 'block'; if(r.mode==='allowlist') return 'list'; return r.vpnOnly?'vpn':'free'; }
+function iconHtml(a){ const i=icons[a.path]; return i?`<img src="${i}">`:esc((a.name||'?').trim()[0]||'?').toUpperCase(); }
+
+function toast(t,kind){ const el=$('toast'); el.innerHTML=esc(t).replace(/\n/g,'<br>'); el.style.borderColor=kind==='err'?'var(--red)':kind==='warn'?'var(--orange)':'var(--line)';
+  el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'), kind?7000:3500); }
+
+function modal(title, html, buttons){
+  $('mTitle').textContent=title; $('mBody').innerHTML=html; const a=$('mActions'); a.innerHTML='';
+  buttons.forEach(b=>{ const el=document.createElement('button'); el.className='btn'+(b.primary?' primary':''); el.textContent=b.t;
+    if(b.danger) el.style.cssText='background:var(--red);border-color:var(--red);color:#fff';
+    el.onclick=()=>{ if(b.fn && b.fn()===false) return; $('modalbg').classList.remove('open'); }; a.appendChild(el); });
+  $('modalbg').classList.add('open');
+}
+
+window.chrome.webview.addEventListener('message', e=>{
+  const m=e.data;
+  if(m.type==='state'){ Object.assign(icons, m.icons||{}); S=m; render(); }
+  else if(m.type==='toast'){ toast(m.text, m.kind); }
+  else if(m.type==='saved'){ ed=null; lastSel=null; render(); toast(m.text||'ذخیره شد', m.kind); }
+});
+
+function render(){
+  if(!S) return;
+  // header
+  const lockedOff = S.vpnOnlyCount>0 && !S.vpnUp;
+  let col, title, sub=[];
+  if(!S.online){ col='var(--red)'; title='آفلاین'; }
+  else if(lockedOff){ col='var(--orange)'; title='VPN قطع است'; sub.push(`${S.vpnOnlyCount} برنامهٔ «فقط با VPN» قطع شده‌اند`); }
+  else { col = (S.viaVpn||S.proxy)?'var(--blue)':'var(--green)'; title='آنلاین'; }
+  if(S.via) sub.push('مسیر: '+S.via+(S.viaVpn?' (VPN)':''));
+  if(S.proxy) sub.push('پروکسی فعال: '+S.proxy);
+  if(!S.firewallOn) sub.push('⚠ فایروال ویندوز خاموش است؛ قوانین کار نمی‌کنند');
+  $('dot').style.background=col; $('dot').style.color=col; $('stTitle').textContent=title; $('stTitle').style.color=col;
+  $('stSub').textContent=sub.join('  ·  ');
+  $('kApps').textContent=S.apps.filter(a=>a.online).length;
+  $('kDown').textContent=fmtR(S.apps.reduce((s,a)=>s+a.rin,0)); $('kUp').textContent=fmtR(S.apps.reduce((s,a)=>s+a.rout,0));
+  $('mAuto').textContent=S.autostart?'✓':''; $('mBadge').textContent=S.badge?'✓':'';
+  renderList(); renderDetail();
+}
+
+function visibleApps(){
+  const q=$('q').value.trim().toLowerCase();
+  let l=S.apps.filter(a=>{
+    if(q && !(a.name+' '+a.desc+' '+a.path).toLowerCase().includes(q)) return false;
+    if(filter==='online') return a.online || a.rule;
+    if(filter==='proxy') return !!a.proxyVia;
+    if(filter==='rules') return !!a.rule;
+    return true;
+  });
+  return l.sort((x,y)=>(y.rin+y.rout)-(x.rin+x.rout) || (y.online-x.online) || (y.inet+y.prox)-(x.inet+x.prox) || x.name.localeCompare(y.name));
+}
+
+function tagsFor(a){
+  const t=[];
+  if(a.isProxy) t.push('<span class="tag v">پروکسی / VPN</span>');
+  if(a.proxyVia) t.push(`<span class="tag b">از طریق ${esc(a.proxyVia)}</span>`);
+  if(a.inet>0) t.push(`<span class="tag g">${a.inet} اتصال مستقیم</span>`);
+  const m=modeOf(a.rule);
+  if(a.rule && m!=='free') t.push(`<span class="tag ${m==='block'?'r':m==='vpn'?'b':'o'}">${MODES[m].t}${a.rule.vpnOnly&&m==='list'?' + VPN':''}</span>`);
+  if(a.rule && a.rule.error) t.push('<span class="tag r">⚠ خطا</span>');
+  if(!a.online && !a.rule) t.push('<span class="tag">بدون اتصال</span>');
+  return t.join('');
+}
+
+function renderList(){
+  const l=visibleApps(), el=$('list');
+  if(!l.length){ el.innerHTML=`<div class="empty">${filter==='proxy'?'هیچ برنامه‌ای از پروکسی محلی استفاده نمی‌کند.':'برنامه‌ای پیدا نشد.'}</div>`; return; }
+  el.innerHTML=l.map(a=>`<div class="row${a.path===sel?' sel':''}" data-p="${esc(a.path)}">
+    <div class="ico">${iconHtml(a)}</div>
+    <div style="min-width:0"><div class="name">${esc(a.name)}</div>${a.desc?`<div class="desc">${esc(a.desc)}</div>`:''}<div class="tags">${tagsFor(a)}</div></div>
+    <div class="rate">↓ <b>${fmtR(a.rin)}</b><br>↑ <b>${fmtR(a.rout)}</b></div></div>`).join('');
+}
+
+function cur(){ return S && S.apps.find(a=>a.path===sel); }
+
+function renderDetail(){
+  const a=cur(), el=$('detail');
+  if(!a){
+    el.innerHTML=`<div class="empty" style="padding-top:12vh">
+      <div style="font-size:42px">🛡️</div><h2 style="color:var(--text)">یک برنامه را از لیست انتخاب کنید</h2>
+      آدرس‌ها و پورت‌هایی که به آن وصل است را می‌بینید و می‌توانید دسترسی‌اش را محدود کنید.<br>
+      برنامه‌هایی که برچسب <span class="tag b">از طریق xray</span> دارند، ترافیکشان از پروکسی/VPN شما می‌گذرد.</div>`;
+    lastSel=null; return;
+  }
+  if(lastSel!==sel || !ed){ ed={mode:modeOf(a.rule), list:(a.rule&&a.rule.allowed||[]).join('\n'), lan:a.rule?a.rule.allowLan:true, vpn:a.rule?!!a.rule.vpnOnly:false, dirty:false}; lastSel=sel; buildDetail(a); }
+  else updateDetail(a);
+}
+
+function buildDetail(a){
+  const el=$('detail');
+  el.innerHTML=`
+  <div class="dhead"><div class="ico">${iconHtml(a)}</div>
+    <div style="min-width:0"><h2>${esc(a.name)}</h2><div class="path ltr">${esc(a.path)}</div></div></div>
+  <div class="stats">
+    <div class="stat"><b id="dIn"></b><span>دانلود الان</span></div><div class="stat"><b id="dOut"></b><span>آپلود الان</span></div>
+    <div class="stat"><b id="dTin"></b><span>کل دانلود</span></div><div class="stat"><b id="dTout"></b><span>کل آپلود</span></div>
+  </div>
+  <div class="card">
+    <h3>دسترسی به اینترنت</h3>
+    <div class="hint">قانون در فایروال خود ویندوز ذخیره می‌شود و روی Wi‑Fi، کابل و VPN یکسان کار می‌کند؛ حتی وقتی Ogate بسته است.</div>
+    ${a.controllable?'':'<div class="warn">این مورد یک فایل برنامهٔ معمولی نیست (مثل System)، پس نمی‌شود برایش قانون جداگانه گذاشت.</div>'}
+    <div class="modes" id="modes">${Object.entries(MODES).map(([k,m])=>`<button class="mode" data-m="${k}" style="--c:${m.c}" ${a.controllable?'':'disabled'}>
+      <div class="t"><span class="dot"></span>${m.t}</div><div class="d">${m.d}</div></button>`).join('')}</div>
+    <div class="editor" id="editor">
+      <div class="hint" style="margin-bottom:8px">هر خط یک مورد: IP مثل <span class="ltr">1.2.3.4</span>، شبکه مثل <span class="ltr">1.2.3.0/24</span>، بازه مثل <span class="ltr">1.2.3.4-1.2.3.9</span> یا دامنه مثل <span class="ltr">example.com</span></div>
+      <textarea id="allow" spellcheck="false" placeholder="1.2.3.4&#10;example.com"></textarea>
+      <div class="actions" style="margin-top:8px"><button class="btn" id="addCur">افزودن آدرس‌هایی که الان استفاده می‌کند</button></div>
+    </div>
+    <div class="opts" id="opts">
+      <label class="switch" id="vpnSw"><input type="checkbox" id="optVpn"><span class="k"></span>فقط از طریق VPN/پروکسی (در صورت قطع VPN، قطع شود)</label>
+      <label class="switch" id="lanSw"><input type="checkbox" id="optLan"><span class="k"></span>شبکهٔ محلی (مودم، پرینتر، …) مجاز باشد</label>
+    </div>
+    <div id="ruleWarn"></div>
+    <div class="actions"><button class="btn primary" id="save" disabled>اعمال</button><span class="hint" id="saveHint"></span></div>
+  </div>
+  <div class="card" style="padding:8px 4px">
+    <div style="display:flex;align-items:center;padding:8px 14px"><h3 style="margin:0">اتصال‌ها</h3>
+      <label class="switch" style="margin-inline-start:auto;font-size:12.5px;color:var(--muted)"><input type="checkbox" id="showLan"><span class="k"></span>نمایش شبکهٔ محلی و UDP</label></div>
+    <div style="overflow:auto"><table><thead><tr><th>مقصد</th><th>نام میزبان</th><th>پورت</th><th>سرویس</th><th>وضعیت</th><th>↓</th><th>↑</th><th></th></tr></thead><tbody id="conns"></tbody></table></div>
+  </div>
+  <div class="foot" id="foot"></div>`;
+  $('allow').value=ed.list; $('optLan').checked=ed.lan; $('optVpn').checked=ed.vpn; $('showLan').checked=!!S.showLan;
+  $('modes').onclick=e=>{ const b=e.target.closest('.mode'); if(!b||b.disabled) return; ed.mode=b.dataset.m; if(ed.mode==='vpn') ed.vpn=true; if(ed.mode==='free') ed.vpn=false; $('optVpn').checked=ed.vpn; dirty(); };
+  $('allow').oninput=()=>{ ed.list=$('allow').value; dirty(); };
+  $('optLan').onchange=()=>{ ed.lan=$('optLan').checked; dirty(); };
+  $('optVpn').onchange=()=>{ ed.vpn=$('optVpn').checked; if(ed.mode==='free'&&ed.vpn) ed.mode='vpn'; if(ed.mode==='vpn'&&!ed.vpn) ed.mode='free'; dirty(); };
+  $('showLan').onchange=()=>send('showLan',{on:$('showLan').checked});
+  $('addCur').onclick=()=>{ const have=new Set(ed.list.split(/\s+/).filter(Boolean)); const add=[...new Set(cur().conns.filter(c=>c.scope==='inet').map(c=>c.ip))].filter(x=>!have.has(x));
+    if(!add.length){ toast('آدرس جدیدی برای افزودن نیست'); return; } ed.list=(ed.list.trim()+'\n'+add.join('\n')).trim(); $('allow').value=ed.list; dirty(); };
+  $('save').onclick=save;
+  syncEditor(a); updateDetail(a);
+}
+
+function dirty(){ ed.dirty=true; syncEditor(cur()); }
+
+function syncEditor(a){
+  if(!a) return;
+  document.querySelectorAll('.mode').forEach(b=>b.classList.toggle('on', b.dataset.m===ed.mode));
+  $('editor').classList.toggle('show', ed.mode==='list');
+  $('vpnSw').style.display = ed.mode==='list' ? '' : 'none';
+  $('lanSw').style.display = (ed.mode==='list'||ed.mode==='vpn') ? '' : 'none';
+  $('save').disabled=!ed.dirty || !a.controllable;
+  $('saveHint').textContent=ed.dirty?'تغییرات هنوز اعمال نشده':'';
+  const w=[];
+  if(a.rule && a.rule.error) w.push(`<div class="warn err">آخرین اعمال قانون: ${esc(a.rule.error)}</div>`);
+  if(a.proxyVia && ed.mode==='block') w.push(`<div class="warn">این برنامه از طریق <b>${esc(a.proxyVia)}</b> (پروکسی محلی) وصل است. فایروال ویندوز ترافیک داخلی 127.0.0.1 را کنترل نمی‌کند، پس «قطع کامل» فقط اتصال مستقیم را می‌بندد و ترافیکی که از ${esc(a.proxyVia)} رد می‌شود ادامه دارد. برای قطع کامل، این برنامه را در تنظیمات پروکسی هم مستثنا کنید یا پروکسی سیستم را برایش خاموش کنید.</div>`);
+  if(a.isProxy && (ed.mode==='vpn'||ed.vpn)) w.push('<div class="warn">این خود برنامهٔ VPN/پروکسی است. اگر «فقط با VPN» شود دیگر نمی‌تواند به سرور وصل شود.</div>');
+  if(ed.mode==='vpn' && !S.vpnUp) w.push('<div class="warn">الان هیچ VPN یا پروکسی فعالی شناخته نشده؛ با اعمال این قانون برنامه فوراً قطع می‌شود. اگر VPN وصل است، از منو ⋮ «کارت‌های شبکهٔ VPN» را بررسی کنید.</div>');
+  $('ruleWarn').innerHTML=w.join('');
+}
+
+function updateDetail(a){
+  $('dIn').textContent=fmtR(a.rin); $('dOut').textContent=fmtR(a.rout); $('dTin').textContent=fmtB(a.tin); $('dTout').textContent=fmtB(a.tout);
+  const rows=a.conns.filter(c=>S.showLan || c.scope==='inet' || c.scope==='proxy');
+  $('conns').innerHTML = rows.length ? rows.map(c=>`<tr>
+    <td>${c.scope==='proxy'?`<span class="tag b">از طریق ${esc(c.via)}</span> <span class="ltr" style="color:var(--faint)">${esc(c.ip)}:${c.port}</span>`:`<span class="ltr">${esc(c.ip||'—')}</span>`}${c.scope==='lan'?' <span class="tag">محلی</span>':''}</td>
+    <td class="host ltr" title="${esc(c.host)}">${esc(c.host)}</td>
+    <td class="ltr">${c.scope==='proxy'?'':(c.port||'')}</td><td>${esc(c.svc)}</td><td style="color:var(--muted)">${esc(c.proto)} ${esc(c.state)}</td>
+    <td class="ltr">${c.bin>=0?fmtB(c.bin):''}</td><td class="ltr">${c.bout>=0?fmtB(c.bout):''}</td>
+    <td>${c.scope==='inet'?`<button class="mini" data-ip="${esc(c.ip)}" data-act="allow">مجاز</button> <button class="mini" data-ip="${esc(c.ip)}" data-act="whois">مالک IP</button>`:''}</td></tr>`).join('')
+    : `<tr><td colspan="8" style="color:var(--muted);text-align:center;padding:18px">${a.online?'اتصال مستقیمی نیست؛ ترافیک این برنامه از پروکسی می‌گذرد.':'این برنامه الان اتصالی ندارد.'}</td></tr>`;
+  const f=[];
+  if(a.proxyVia) f.push(`مقصد واقعی ترافیکی که از ${esc(a.proxyVia)} می‌گذرد فقط داخل خود ${esc(a.proxyVia)} معلوم است؛ اینجا فقط اتصال برنامه به پروکسی دیده می‌شود.`);
+  f.push('برای UDP (مثل QUIC، تماس و بازی) ویندوز آدرس مقصد را گزارش نمی‌کند.');
+  $('foot').innerHTML=f.join('<br>');
+  if(lastSel===sel) syncEditor(a);
+}
+
+function save(){
+  const a=cur(); if(!a) return;
+  const allowed=ed.list.split(/[\s,;]+/).map(x=>x.trim()).filter(Boolean);
+  const go=()=>send('setRule',{path:a.path, mode:ed.mode, allowed, allowLan:ed.lan, vpnOnly:ed.mode==='vpn'||(ed.mode==='list'&&ed.vpn)});
+  if(ed.mode==='list' && !allowed.length && !ed.lan){ modal('لیست خالی است','وقتی لیست خالی باشد، این برنامه به هیچ‌جا وصل نمی‌شود (مثل قطع کامل). ادامه می‌دهید؟',[{t:'بله، اعمال کن',primary:1,fn:go},{t:'انصراف'}]); return; }
+  go();
+}
+
+// list + chips + search
+$('list').onclick=e=>{ const r=e.target.closest('.row'); if(!r) return; sel=r.dataset.p; ed=null; render(); };
+$('chips').onclick=e=>{ const c=e.target.closest('.chip'); if(!c) return; filter=c.dataset.f; document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c)); renderList(); };
+$('q').oninput=renderList;
+$('detail').addEventListener('click',e=>{ const b=e.target.closest('.mini'); if(!b) return;
+  if(b.dataset.act==='whois') send('whois',{ip:b.dataset.ip});
+  if(b.dataset.act==='allow'){ ed.mode='list'; const have=new Set(ed.list.split(/\s+/)); if(!have.has(b.dataset.ip)) ed.list=(ed.list.trim()+'\n'+b.dataset.ip).trim(); $('allow').value=ed.list; dirty(); $('allow').scrollIntoView({behavior:'smooth',block:'center'}); toast('به لیست اضافه شد؛ برای ذخیره «اعمال» را بزنید'); }
+});
+
+// menu
+$('menuBtn').onclick=e=>{ e.stopPropagation(); $('menu').classList.toggle('open'); };
+document.addEventListener('click',()=>$('menu').classList.remove('open'));
+$('menu').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; const a=b.dataset.a;
+  if(a==='adapters') return adapters();
+  if(a==='reset') return modal('حذف همهٔ قوانین','همهٔ قوانین فایروالی که Ogate ساخته حذف می‌شوند و همهٔ برنامه‌ها دوباره آزاد می‌شوند. ادامه می‌دهید؟',[{t:'حذف همه',danger:1,fn:()=>send('resetAll')},{t:'انصراف'}]);
+  if(a==='exit') return modal('خروج از Ogate','قوانینی که ساخته‌اید در فایروال فعال می‌مانند. فقط نمایش و نوار گوشه بسته می‌شود.',[{t:'خروج',primary:1,fn:()=>send('exit')},{t:'انصراف'}]);
+  send(a);
+};
+
+function adapters(){
+  const list=S.adapters.map((d,i)=>`<label class="adapter"><input type="checkbox" data-i="${i}" ${d.vpn?'checked':''}>
+    <div style="min-width:0"><div>${esc(d.name)} ${d.up?'<span class="tag g">وصل</span>':'<span class="tag">خاموش</span>'} ${d.auto?'<span class="tag b">شبیه VPN</span>':''}</div><small class="ltr">${esc(d.desc)}</small></div></label>`).join('');
+  modal('کدام کارت شبکه مال VPN است؟',
+    `برنامه‌های «فقط با VPN» روی همهٔ کارت‌هایی که تیک <b>نخورده‌اند</b> (Wi‑Fi، کابل، …) مسدود می‌شوند. اول VPN را وصل کنید تا کارتش در لیست باشد.
+     اگر از پروکسی (مثل xray/v2rayN در حالت System Proxy) استفاده می‌کنید، لازم نیست چیزی تیک بزنید.${list}`,
+    [{t:'ذخیره',primary:1,fn:()=>{ const names=[...document.querySelectorAll('#mBody input:checked')].map(x=>S.adapters[+x.dataset.i].name); send('setAdapters',{names}); }},
+     {t:'تشخیص خودکار',fn:()=>send('setAdapters',{names:[]})},{t:'انصراف'}]);
+}
+
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ $('modalbg').classList.remove('open'); $('menu').classList.remove('open'); } });
+send('ready');
+</script>
+</body>
+</html>
