@@ -20,7 +20,11 @@ jobs:
         id: ver
         shell: pwsh
         run: |
-          if ($env:GITHUB_REF -like 'refs/tags/v*') { $v = $env:GITHUB_REF_NAME.Substring(1) } else { $v = '0.0.0-dev' }
+          # version comes from src/Ogate.csproj (<Version>), or from a pushed v* tag
+          [xml]$proj = Get-Content src/Ogate.csproj
+          $v = ($proj.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
+          if ($env:GITHUB_REF -like 'refs/tags/v*') { $v = $env:GITHUB_REF_NAME.Substring(1) }
+          elseif ($env:GITHUB_REF -ne 'refs/heads/main') { $v = "$v-dev" }
           "version=$v" >> $env:GITHUB_OUTPUT
           "numeric=$($v.Split('-')[0])" >> $env:GITHUB_OUTPUT
 
@@ -52,7 +56,8 @@ jobs:
           path: dist/*
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/v')
+        # a new release is created whenever main gets a <Version> that has no release yet (or a v* tag is pushed)
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
@@ -63,4 +68,8 @@ jobs:
 
           **نصب:** فایل ``Ogate-Setup-${{ steps.ver.outputs.version }}.exe`` را دانلود و اجرا کنید (اجازهٔ Administrator لازم است).
           "@
-          gh release create $env:GITHUB_REF_NAME (Get-ChildItem dist/*).FullName --title "Ogate $env:GITHUB_REF_NAME" --notes $notes
+          $tag = "v${{ steps.ver.outputs.version }}"
+          gh release view $tag 2>$null
+          if ($LASTEXITCODE -eq 0) { Write-Host "Release $tag already exists, nothing to publish."; exit 0 }
+          gh release create $tag (Get-ChildItem dist/*).FullName --target $env:GITHUB_SHA --title "Ogate $tag" --notes $notes
+          exit $LASTEXITCODE
