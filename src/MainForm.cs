@@ -24,6 +24,7 @@ namespace Ogate
         private bool _ready;
         private List<AppInfo> _apps = new List<AppInfo>();
         private NetState _net = new NetState();
+        private readonly HashSet<string> _extra = new HashSet<string>(StringComparer.OrdinalIgnoreCase); // apps added by hand (not connected now)
         private readonly HashSet<string> _iconsSent = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
         private static readonly ConcurrentDictionary<string, string> RDns = new ConcurrentDictionary<string, string>();
@@ -127,6 +128,10 @@ namespace Ogate
             foreach (var r in set.Rules)
                 if (!list.Any(a => string.Equals(a.Path, r.Path, StringComparison.OrdinalIgnoreCase)))
                     list.Add(new AppInfo { Path = r.Path, Name = Path.GetFileNameWithoutExtension(r.Path) });
+
+            foreach (var p in _extra)
+                if (!list.Any(a => string.Equals(a.Path, p, StringComparison.OrdinalIgnoreCase)))
+                    list.Add(new AppInfo { Path = p, Name = Path.GetFileNameWithoutExtension(p) });
 
             var icons = new Dictionary<string, string>();
             foreach (var a in list)
@@ -270,6 +275,19 @@ namespace Ogate
                         Post(new { type = "saved", text = $"{n} قانون فایروال حذف شد؛ همهٔ برنامه‌ها آزادند." });
                         break;
                     case "hide": Hide(); break;
+                    case "pick":
+                        using (var dlg = new OpenFileDialog { Title = "Choose the program (.exe)", Filter = "Programs (*.exe)|*.exe", InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) })
+                        {
+                            if (dlg.ShowDialog(this) == DialogResult.OK)
+                            {
+                                var known = _apps.Select(a => a.Path).FirstOrDefault(x => string.Equals(x, dlg.FileName, StringComparison.OrdinalIgnoreCase))
+                                            ?? _ctl.Settings.Rules.Select(r => r.Path).FirstOrDefault(x => string.Equals(x, dlg.FileName, StringComparison.OrdinalIgnoreCase));
+                                if (known == null) _extra.Add(dlg.FileName);
+                                Push();
+                                Post(new { type = "picked", path = known ?? dlg.FileName });
+                            }
+                        }
+                        break;
                     case "exit": _ctl.Exit(); break;
                 }
             }

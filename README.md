@@ -20,6 +20,7 @@ Requirements: Windows 10 or 11 (64-bit). .NET Framework 4.8 and Microsoft Edge W
 Prefer no installer? Download the `-portable.zip`, extract the **whole folder** and run `Ogate.exe`.
 
 ### What it does
+- **Built-in guide (Persian)**: opens on first start and from the **؟** button: how to put apps into VPN-only mode, which VPN types work, and what not to do.
 - **Corner pill**: green = online, blue = online through a VPN or local proxy, orange = VPN down while some apps are VPN-only, red = offline. Drag it anywhere; click to open the main window.
 - **Main window**: apps with live connections, their remote IPs, host names, ports and traffic. Apps that go through a local proxy (xray, v2ray, sing-box…) are labelled *via xray*.
 - **Per-app access**, stored as Windows Firewall rules (they work on Wi‑Fi, Ethernet and VPN alike and stay active even when Ogate is closed):
@@ -57,6 +58,7 @@ Pushing a tag like `v0.4.0` builds the installer and the portable zip on GitHub 
 نسخهٔ بدون نصب: فایل `-portable.zip` را دانلود کنید، **کل پوشه** را اکسترکت کنید و `Ogate.exe` را اجرا کنید.
 
 ### چه کار می‌کند
+- **آموزش داخل برنامه**: بار اول خودکار باز می‌شود و همیشه با دکمهٔ **؟** بالای پنجره در دسترس است: چطور برنامه‌ها را به حالت «فقط با VPN» ببرید، با چه VPNهایی کار می‌کند و چه کارهایی نکنید.
 - **نوار کوچک گوشهٔ صفحه**: سبز یعنی آنلاین، آبی یعنی آنلاین از طریق VPN یا پروکسی، نارنجی یعنی VPN قطع است و برنامه‌های «فقط با VPN» قطع شده‌اند، قرمز یعنی آفلاین.
 - **پنجرهٔ اصلی**: برنامه‌های متصل، IP مقصد، نام میزبان، پورت و حجم دیتا. برنامه‌هایی که از پروکسی محلی (xray، v2ray، sing-box و …) رد می‌شوند با برچسب «از طریق xray» نشان داده می‌شوند.
 - **کنترل هر برنامه** با قوانین فایروال ویندوز. این قوانین روی Wi‑Fi، کابل و VPN یکسان کار می‌کنند و حتی وقتی Ogate بسته است فعال می‌مانند:
